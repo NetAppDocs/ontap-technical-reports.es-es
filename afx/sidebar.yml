@@ -25,6 +25,8 @@ entries:
     url: "/afx/afx-architecture-storage-efficiency.html"
   - title: Cambios en la compatibilidad con las funciones de ONTAP
     url: "/afx/afx-architecture-feature-support.html"
+  - title: FabricPool organización en niveles
+    url: "/afx/afx-architecture-fabricpool.html"
   - title: Mejoras en la gestión de FlexGroup
     url: "/afx/afx-architecture-flexgroup.html"
   - title: Movimientos de volúmenes

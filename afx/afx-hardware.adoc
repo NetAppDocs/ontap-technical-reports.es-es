@@ -79,7 +79,7 @@ NetApp AFX sigue haciendo uso de los conmutadores de clúster backend para la co
 
 * Compatibilidad con 400GbE
 * Nueva HA VLAN
-* Para más información, consulta la link:https://www.cisco.com/site/us/en/products/collateral/networking/switches/nexus-9000-series-switches/nexus-9300-gx2-series-fixed-switches-data-sheet.html["Ficha técnica de los switches Cisco"^].
+* Para obtener más información, consulta link:https://www.cisco.com/site/us/en/products/collateral/networking/switches/nexus-9000-series-switches/nexus-9300-gx2-series-fixed-switches-data-sheet.html["Ficha técnica del Cisco Nexus 9300-GX2"^] (9332D-GX2B y 9364D-GX2A) y link:https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/nexus9800-series-switches-ds.html["Ficha técnica de Cisco N9800 Series"^] (9808).
 
 
 *NetApp switches de clúster AFX*
@@ -121,13 +121,18 @@ Cantidad de puertos por switch:
 | Cabe en 64 puertos (62 utilizables tras ISL) | Cisco Nexus 9364D-GX2A (2U, 64 x 400GbE) 
 
 
-| Más de 64 puertos | Cisco Nexus 9808, o como se especifica en link:https://hwu.netapp.com["Hardware Universe"^] 
+| Más de 64 puertos | Cisco Nexus 9808 (ONTAP 9.19.1P5 y versiones posteriores), o según se especifica en link:https://hwu.netapp.com["Hardware Universe"^] 
 |===
+
+NOTE: El Cisco Nexus 9808 es compatible con ONTAP 9.19.1P5 y versiones posteriores. Las versiones anteriores de ONTAP 9.19.1 solo son compatibles con Cisco Nexus 9332D-GX2B y 9364D-GX2A.
+
 
 
 ==== Clústeres de 32 nodos
 
 Un clúster de 32 nodos (el número máximo de nodos actual; consulta link:afx-limits.html["Máximos y límites"]) consume 32 × 400GbE puertos por switch en AFX 1K y 96 × 400GbE puertos por switch en AFX 2K (32 × 3), antes de los shelves.
+
+Los clústeres de 32 nodos requieren una relación nodo-bandeja de no más de 4:1 con unidades TLC (al menos 8 bandejas) o de 2:1 con unidades QLC (al menos 16 bandejas). El número de bandejas que figura en las siguientes tablas se basa en unidades TLC. Un clúster AFX 1K de 32 nodos con unidades QLC necesita al menos 64 puertos del switch (32 puertos de nodo más 32 puertos de bandeja), lo que supera los 62 puertos utilizables del Cisco Nexus 9364D-GX2A.
 
 |===
 | Switch | AFX 1K (32 nodos) | AFX 2K (32 nodos) 
@@ -168,9 +173,9 @@ Para conocer los últimos modelos de conmutadores compatibles y sus límites, co
 
 NetApp AFX actualmente solo admite unidades SSD conectadas NVMe de los siguientes tamaños:
 
-* 15,3 TB
-* 30,1 TB
-* 60,6 TB
+* 15.3TB (TLC)
+* 30,6 TB (QLC)
+* 61,4TB (QLC)
 
 
 
@@ -178,7 +183,7 @@ NetApp AFX actualmente solo admite unidades SSD conectadas NVMe de los siguiente
 [[tlc-vs-qlc]]
 === TLC frente a QLC
 
-NetApp AFX puede utilizar tanto memoria flash de tipo TLC como de tipo QLC. Las unidades de 15,3 TB son modelos TLC, mientras que las de más de 30,1 TB serán QLC. Independientemente del tipo de soporte, se pueden cumplir los estándares de rendimiento de la certificación NVIDIA SuperPod.
+NetApp AFX puede utilizar tanto unidades flash de tipo TLC como de tipo QLC. Las unidades de 15,3 TB son modelos TLC, mientras que las de 30,6 TB y 61,4 TB son QLC. No se pueden mezclar unidades TLC y QLC en un clúster AFX, ni se pueden mezclar capacidades de unidades en la zona de disponibilidad del almacenamiento. Tanto las configuraciones TLC como las QLC pueden cumplir los requisitos de rendimiento de almacenamiento de NVIDIA DGX SuperPOD. En las pruebas de NetApp, las configuraciones AFX 1K con una o dos bandejas TLC, o dos bandejas QLC, superaron los requisitos de una unidad escalable de DGX SuperPOD. Para ver las configuraciones validadas, consulta link:https://www.netapp.com/pdf.html?item=%2Fmedia%2F159595-nva-1184-superpod-gb300-afx-design-guide.pdf["NVA-1184: NetApp Sistemas de almacenamiento AFX con NVIDIA DGX SuperPOD y sistemas NVIDIA DGX GB300"^] y link:https://www.netapp.com/pdf.html?item=%2Fmedia%2F159592-nva-1185-superpod-b300-afx-design-guide.pdf["NVA-1185: NetApp Sistemas de almacenamiento AFX con NVIDIA DGX SuperPOD y sistemas NVIDIA DGX B300"^].
 
 Todas las unidades que se utilizan con NetApp AFX son unidades calificadas por su rendimiento, y tanto QLC como TLC tendrán un rendimiento casi idéntico para el tráfico de lectura. QLC se queda un poco atrás en el rendimiento de escritura en comparación con TLC y puede experimentar un poco más de nivelación de desgaste con cargas de trabajo con muchas escrituras.
 

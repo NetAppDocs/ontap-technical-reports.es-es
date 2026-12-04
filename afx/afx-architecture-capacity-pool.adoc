@@ -20,7 +20,7 @@ NetApp AFX sustituye los agregados físicos por nodo por una única Storage Avai
 
 Unified ONTAP agrupa los discos en grupos RAID y luego los combina en una construcción de capacidad conocida como agregado. Este agregado es la forma en que la capacidad física se presenta al almacenamiento y es el límite de espacio disponible para crear volúmenes para servir datos a los usuarios finales. Cada nodo debe tener al menos un agregado asignado y estos agregados tienen un límite actual de 800TB. Una vez alcanzado ese límite, no hay más espacio disponible para escrituras adicionales.
 
-Los agregados físicos también pueden presentar algunos desafíos de gestión de capacidad, ya que los administradores de almacenamiento a veces tendrán que mover manualmente los volúmenes para mantener un equilibrio de capacidad entre los nodos del clúster. Estos desafíos también pueden magnificarse cuando se aprovecha una arquitectura de volumen de escalado horizontal (como un volumen FlexGroup). Los agregados también pueden variar en tamaño, cantidad de discos, tipos de disco, etc., lo que también puede crear algunas diferencias de rendimiento a medida que atraviesas los nodos.
+Los agregados físicos también pueden plantear algunos retos de gestión de la capacidad, ya que los administradores de almacenamiento a veces tendrán que reubicar manualmente los volúmenes para mantener un equilibrio de capacidad entre los nodos del clúster. Estos retos también pueden agravarse al usar una arquitectura de volúmenes de escalado horizontal (como un volumen FlexGroup). Los agregados también pueden variar en tamaño, número de discos, tipos de disco, etc., lo que también puede generar algunas diferencias de rendimiento al pasar de un nodo a otro.
 
 *Agregados en ONTAP unificado*
 

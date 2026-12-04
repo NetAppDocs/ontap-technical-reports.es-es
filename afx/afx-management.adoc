@@ -20,11 +20,11 @@ Aunque hay algunas diferencias arquitectónicas bastante grandes en la forma en 
 
 En NetApp AFX, la CLI es casi idéntica a lo que ofrece la CLI de ONTAP unificada. Los comandos se siguen ejecutando a nivel de clúster en su mayor parte, aunque todavía se pueden emitir comandos a nivel de nodo. Sigue habiendo directorios de comandos de nivel superior y subcomandos, así como completado de comandos mediante tabulación. Además, funcionan todos los mismos accesos directos de la CLI (por ejemplo, filtrado de contenido mediante `-fields`).
 
-Las únicas diferencias reales en la CLI de NetApp AFX tienen que ver con lo que se ha añadido y lo que se ha eliminado (como se explica en la sección "" de este documento). Si se ha eliminado una función (como los agregados o Metrocluster), el comando CLI correspondiente ya no estará disponible.
+Las únicas diferencias reales en la interfaz de línea de comandos (CLI) de AFX de NetApp tienen que ver con lo que se ha añadido y lo que se ha eliminado (tal y como se explica en link:afx-architecture-feature-support.html["Cambios en la compatibilidad con las funciones de ONTAP"]). Si se ha eliminado una función (como los agregados o MetroCluster), los comandos correspondientes ya no están disponibles o no funcionan. Por ejemplo, el `metrocluster` directorio de comandos sigue visible, pero sus comandos no funcionan en AFX.
 
 Además, cuando se hayan añadido nuevas características y funcionalidades a NetApp AFX, también estarán disponibles nuevos comandos. Por ejemplo, el nuevo link:https://www.netapp.com/aide/["NetApp AI Data Engine (AIDE)"^] complemento interactúa directamente con un clúster NetApp AFX a través de la red de clústeres backend. Como resultado, los directorios de comandos `dcn` y `data-engine` se añaden a la CLI de NetApp AFX.
 
-A continuación se muestran los directorios de comandos de nivel superior disponibles con privilegios de administrador en un clúster NetApp AFX. Los comandos añadidos recientemente aparecen en negrita.
+A continuación se muestran los directorios de comandos de nivel superior disponibles con privilegios de administrador en un clúster AFX de NetApp. Los directorios `data-engine` y `dcn` son nuevos en AFX de NetApp.
 
 [listing]
 ----
@@ -91,7 +91,7 @@ image:image21.png["Imagen"]
 [[rest-apis]]
 == API de REST
 
-NetApp AFX también hace un esfuerzo concertado para conservar la mayoría de las llamadas a la API de REST de ONTAP, lo que significa que si has creado un conjunto de herramientas de automatización basadas en la API de REST, deberían poder seguir utilizándose en la mayoría de los casos. Las principales excepciones incluyen agregados, Metrocluster, SAN y algunos contadores de rendimiento. La documentación completa de la API de REST puede encontrarse en el System Manager del clúster NetApp AFX navegando a https://clus_mgmt_ip/docs/api.
+NetApp AFX también se esfuerza por conservar la mayoría de las llamadas a la API de REST de ONTAP, lo que significa que, si has creado un conjunto de herramientas de automatización basadas en la API de REST, deberías poder seguir usándolas en la mayoría de los casos. Las principales excepciones incluyen los agregados, MetroCluster, SAN y algunos contadores de rendimiento. Puedes encontrar la documentación completa de la API de REST en el System Manager del clúster de NetApp AFX accediendo a \https://clus_mgmt_ip/docs/api.
 
 
 
@@ -100,15 +100,14 @@ NetApp AFX también hace un esfuerzo concertado para conservar la mayoría de la
 
 NetApp AFX proporciona cierto soporte para herramientas de gestión de ONTAP fuera de la caja, como:
 
-* System Manager de NetApp
 * NetApp Console
-* Grafana Harvest (25.11.0 y posterior)
+* NetApp Harvest (25.11.0 y versiones posteriores)
 * NetApp Trident (25.10 y posteriores)
 
 
 NetApp AFX no admite actualmente:
 
-* NetApp ActiveIQ Unified Manager
+* NetApp Active IQ Unified Manager
 
 
 [cols="1,1"]

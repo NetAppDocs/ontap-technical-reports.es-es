@@ -53,11 +53,24 @@ Los clústeres Unified ONTAP admiten hasta 24 nodos y cada nodo que se añada ta
 
 image:image30.png["Imagen"]
 
-NetApp AFX es compatible con clústeres a mayor escala. A partir de la versión 9.19.1, los clústeres AFX pueden alcanzar los 32 nodos en un único clúster. Y como todos los nodos pueden ver y acceder a todos los discos, todos pueden compartir el rendimiento y la capacidad (hasta 32PB a partir de ONTAP 9.19.1) de esos discos para que nunca haya ningún recurso varado. Los movimientos de volúmenes no requieren copias, por lo que ONTAP es capaz de mover automáticamente los volúmenes a los nodos recién añadidos para garantizar una utilización uniforme de los nodos, mientras que la capacidad se distribuye uniformemente a través de la Storage Availability Zone.
+NetApp AFX admite una mayor escala para los clústeres. A partir de la versión 9.19.1, los clústeres AFX pueden alcanzar 32 nodos en un único clúster. En ONTAP 9.19.1GA, los clústeres de 32 nodos admiten un conjunto limitado de funciones. A partir de ONTAP 9.19.1P5, los clústeres de 32 nodos admiten la mayoría de las funciones de ONTAP 9.19.1 (véase <<32-node-feature-exceptions>>). Y, como todos los nodos pueden ver y acceder a todos los discos, todos pueden compartir el rendimiento y la capacidad (hasta 32PB a partir de ONTAP 9.19.1) de esas unidades para que nunca haya ningún recurso sin aprovechar. Los movimientos de volúmenes no requieren copias, por lo que ONTAP puede mover automáticamente los volúmenes a los nodos recién añadidos para garantizar una utilización uniforme de los nodos, mientras que la capacidad se distribuye de forma uniforme mediante la Storage Availability Zone.
 
 *NetApp AFX – consideraciones de escala añadidas*
 
 image:image31.png["Imagen"]
+
+[[32-node-feature-exceptions]] === Excepciones de las características de 32 nodos
+
+Las siguientes excepciones se aplican a los clústeres AFX de más de 8 nodos, hasta un máximo de 32 nodos, que ejecutan ONTAP 9.19.1P5:
+
+* SnapMirror Synchronous es compatible con clústeres de hasta 24 nodos.
+* No se admite la movilidad de datos de SVM (SVM migrate).
+* Los grupos de consistencia, SnapLock, SnapMirror Cloud y Data Infrastructure Insights no son compatibles con 32 nodos en ONTAP 9.19.1P5.
+
+
+SnapMirror active sync solo es compatible con clústeres AFX de 4 nodos en cualquier versión; consulta link:afx-architecture-feature-support.html["Cambios en la compatibilidad con las funciones de ONTAP"].
+
+Los clústeres AFX 1K de 32 nodos con ONTAP 9.19.1RC0 instalado deben actualizarse a 9.19.1GA antes de actualizarse a 9.19.1P5. No puedes actualizar clústeres de 32 nodos a versiones ONTAP 9.20.1RC; espera a una versión 9.20.1 aprobada.
 
 Para obtener información sobre el tamaño máximo de un clúster, consulta la link:afx-limits.html["Límites"] página.
 

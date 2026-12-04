@@ -54,6 +54,8 @@ NetApp La funcionalidad de movimiento de volumen de copia cero de AFX significa 
 
 En NetApp AFX con ONTAP 9.18.1 y versiones posteriores, la utilización de nodos, pares de HA y volúmenes se supervisa constantemente, mientras se recopilan y analizan los datos de rendimiento. Si la utilización de un nodo cae fuera de los umbrales definidos, ONTAP seleccionará automáticamente un volumen para moverlo a un nodo menos utilizado en un esfuerzo por mantener un rendimiento equilibrado en todo el clúster.
 
+A partir de ONTAP 9.20.1, los clústeres unificados de ONTAP AFF también pueden reequilibrar automáticamente los volúmenes FlexVol en función del espacio y el rendimiento (reequilibrio intraclúster). Como esos movimientos copian datos entre agregados, tardan más y requieren espacio libre en el destino. AFX no usa esta función: sus movimientos de volúmenes no copian datos, y la Storage Availability Zone ya comparte capacidad entre todos los nodos, por lo que AFX equilibra los volúmenes solo en función del rendimiento.
+
 *Movimientos de volumen condicionados por el rendimiento en NetApp AFX – una alta utilización desencadena un movimiento de volumen*
 
 image:image28.png["Imagen"]

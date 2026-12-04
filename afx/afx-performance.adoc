@@ -22,6 +22,9 @@ Cada nodo de almacenamiento AFX de NetApp ofrece un rendimiento específico para
 
 Actualmente, los tipos de nodo son link:https://www.netapp.com/media/142853-ds-3466-netapp-afx-datasheet.pdf["AFX 1K"^] y link:https://www.netapp.com/media/142853-ds-3466-netapp-afx-datasheet.pdf["AFX 2K"^] y ofrecen un rendimiento en lectura y escritura aproximadamente en las cantidades que se indican a continuación*. A medida que haya hardware más reciente disponible para NetApp AFX, estos límites pueden cambiar.
 
+
+NOTE: Los resultados de rendimiento que aparecen en esta página proceden de pruebas de laboratorio internas de NetApp realizadas con configuraciones controladas y no constituyen una garantía de rendimiento. Los resultados reales dependen de las características del hardware, la red, el cliente y la carga de trabajo.
+
 * Cifras de rendimiento obtenidas usando la herramienta de pruebas link:https://github.com/breuner/elbencho["ElBencho"^] y lectura/escritura secuencial.
 
 
@@ -90,7 +93,7 @@ Los nodos de Unified ONTAP requieren al menos un conjunto de discos por nodo y p
 
 NetApp AFX presenta todos los estantes de discos a todos los nodos. Cada estante contiene módulos con 16 x 100GB interfaces compatibles con RoCE para aumentar la cantidad total de rendimiento permitido por estante. Por esto, puedes saturar un solo estante con varios nodos que estarán leyendo y escribiendo en el mismo conjunto de discos.
 
-A partir de ONTAP 9.19.1, la relación de saturación nodo:bandeja es de al menos 4:1, y 8:3 es posible.
+A partir de ONTAP 9.19.1, la relación de saturación nodo:bandeja es de al menos 4:1, y es posible 8:3. En los clústeres de 32 nodos, la relación entre nodos y bandejas no debe superar 4:1 con unidades TLC ni 2:1 con unidades QLC, con un mínimo de 8 bandejas.
 
 
 
@@ -99,7 +102,7 @@ A partir de ONTAP 9.19.1, la relación de saturación nodo:bandeja es de al meno
 
 La siguiente sección cubre los resultados de las pruebas de rendimiento utilizando un cluster NetApp AFX con los siguientes parámetros de configuración.
 
-* 4 nodos, 4 interfaces de datos
+* 4 nodos AFX 1K, 4 interfaces de datos
 * 2 estantes
 * ONTAP 9.19.1GA
 * NFSv4.2 (pNFS, trunking de sesiones)
@@ -111,7 +114,7 @@ La siguiente sección cubre los resultados de las pruebas de rendimiento utiliza
 * Opciones de montaje NFS: rw,vers=4.2,rsize=1048576,wsize=1048576,trunkdiscovery,proto=tcp
 
 
-La configuración anterior alcanzó casi el máximo de lecturas disponible para el clúster de 4 nodos (~134GB/s) y se situó justo en el máximo de escrituras permitido por nodo (40GB/s).
+La configuración anterior alcanzó un rendimiento muy cercano al máximo de lecturas disponible para el clúster de 4 nodos (~134GB/s de ~140GB/s) y se situó justo en el máximo de escrituras para el clúster de 4 nodos (~40GB/s).
 
 
 NOTE: Consulta la sección link:afx-performance-benchmarks.html["Consejos para pruebas de rendimiento"] para obtener instrucciones sobre cómo reproducir estos resultados.
@@ -133,11 +136,20 @@ En las cargas de trabajo de streaming multimedia, una película 4K suele dividir
 
 ONTAP proporciona una opción a nivel de volumen (`-aggressive-readahead-mode` para optimizar estas cargas de trabajo. A partir de ONTAP 9.19.1, se ha introducido un nuevo modo  `cross_file_sequential_read` para readahead agresivo en AFX para acelerar las cargas de trabajo con patrones de E/S predecibles a través de tipos de archivo similares (por ejemplo, renderización multimedia y streaming).
 
-cross_file_sequential_read predice el siguiente archivo que se va a leer basándose en su nombre y comienza la lectura anticipada de esos archivos antes de que el cliente emita la llamada de lectura. La lógica de predicción asume que todos los archivos de un directorio siguen un patrón de nomenclatura con un sufijo numérico monotónicamente creciente (por ejemplo, archivo1, archivo2, archivo3). Todos los archivos del directorio deben seguir este patrón, utilizando numeración decimal o hexadecimal. Los nombres de archivo pueden tener hasta 255 caracteres. La lógica es independiente de la extensión y genera el siguiente conjunto de nombres de archivo en el directorio actual basándose únicamente en el nombre de archivo actual. Si un nombre de archivo generado previamente utilizando numeración base10 no existe en el directorio, los nombres se vuelven a generar utilizando numeración hexadecimal. Si no existe ninguno de los nombres de archivo generados, no se emite ninguna precarga para ese conjunto. La precarga se reanuda cuando se emite la siguiente lectura del cliente.
+cross_file_sequential_read predice el siguiente archivo que se va a leer en función de su nombre y empieza la lectura anticipada de esos archivos antes de que el cliente emita la llamada de lectura. La lógica de predicción asume que todos los archivos de un directorio siguen un patrón de nomenclatura con un sufijo numérico que aumenta de forma monótona (por ejemplo, file1, file2, file3). Todos los archivos del directorio deben seguir este patrón, con numeración decimal o hexadecimal. Los nombres de archivo pueden tener hasta 255 caracteres. La lógica es independiente de la extensión y genera el siguiente conjunto de nombres de archivo en el directorio actual basándose únicamente en el nombre de archivo actual. Si un nombre de archivo generado previamente con numeración en base 10 (decimal) no existe en el directorio, los nombres se vuelven a generar con numeración hexadecimal. Si ninguno de los nombres de archivo generados existe, no se emite ninguna captación previa para ese conjunto. La captación previa se reanuda cuando se emite la siguiente lectura del cliente.
 
-Con estas opciones activadas, las pruebas de rendimiento de link:https://support.dvsus.com/hc/en-us/articles/212925466-How-to-use-frametest["frametest"^] pudieron leer 30,000 fotogramas 4K a 30 fotogramas por segundo con 30 clientes (NFSv3 y SMB3) y 34 clientes (NFSv4.1), sin que se perdiera ni un solo fotograma.
+En pruebas de laboratorio de NetApp, con estas opciones activadas, link:https://support.dvsus.com/hc/en-us/articles/212925466-How-to-use-frametest["frametest"^] las pruebas de rendimiento pudieron leer 30.000 fotogramas de 4K a 30 fotogramas por segundo con 30 clientes (NFSv3 y SMB3) y 34 clientes (NFSv4.1), sin perder ni un solo fotograma.
 
-Aunque la lectura secuencial de archivos cruzados está diseñada principalmente para cargas de trabajo multimedia, también pueden beneficiarse otras cargas de trabajo de lectura intensiva con patrones de acceso y nombres de archivos predecibles, como el entrenamiento y la inferencia de IA.
+Aunque la lectura secuencial entre archivos está diseñada principalmente para cargas de trabajo multimedia, otras cargas de trabajo con un uso intensivo de la lectura y con patrones de acceso y nombres de archivo predecibles, como el entrenamiento y la inferencia de IA, también pueden beneficiarse.
+
+
+
+[[adaptive-cross-file-sequential-read-in-ontap-9-20-1]]
+=== Lectura secuencial adaptativa entre archivos en ONTAP 9.20.1
+
+En ONTAP 9.19.1, la lectura secuencial entre archivos debía configurarse manualmente en cada volumen y siempre precargaba un número fijo de archivos. ONTAP 9.20.1 añade un `adaptive_cross_file_sequential_read` modo que detecta automáticamente los directorios que se benefician de la precarga entre archivos y calcula cuántos archivos se deben precargar en tiempo de ejecución en función de la CPU, la memoria y el ancho de banda de lectura del disco del nodo. Los nuevos volúmenes FlexVol y FlexGroup creados en ONTAP 9.20.1 usan este modo de forma predeterminada en AFX y en sistemas AFF A1K, A90, A50 y A30. Los volúmenes creados en 9.19.1 mantienen su configuración `-aggressive-readahead-mode` existente después de la actualización. La lectura secuencial entre archivos se aplica a cargas de trabajo de NFS y SMB.
+
+Para desactivarlo en un volumen, establece `-aggressive-readahead-mode none` (privilegio avanzado).
 
 
 
@@ -163,7 +175,7 @@ La seguridad de NFSv3 también deja algo que desear. El protocolo requiere vario
 Aunque NFSv4.x existe desde hace más de 20 años, aún no se ha generalizado su adopción por varias razones.
 
 * Complejidad de la gestión de identidades: muchos entornos no disponen de una infraestructura de servicio de nombres para aprovechar adecuadamente los requisitos de cadena de nombres y de seguridad de Kerberos en NFSv4.x.
-* Necesidad de clientes de NFS más recientes: esta preocupación es menos acuciante en los entornos NFS modernos de hoy en día, ya que cuanto más nos alejamos de la fecha de lanzamiento inicial de NFSv4. Casi todos los sistemas operativos utilizados actualmente incluyen clientes de NFS con compatibilidad total con NFSv4, pero todavía hay sistemas heredados que pueden no tener los paquetes NFSv4.x necesarios. De hecho, algunas aplicaciones todavía requieren el uso de versiones de NFS más antiguas.
+* Necesidad de clientes de NFS más recientes: esta preocupación es menos acuciante en los entornos NFS modernos actuales, a medida que nos alejamos de la fecha de lanzamiento inicial de NFSv4. Casi todos los sistemas operativos que se utilizan actualmente incluyen clientes de NFS con compatibilidad total con NFSv4, pero todavía hay sistemas heredados que pueden no disponer de los paquetes NFSv4.x necesarios. De hecho, algunas aplicaciones siguen requiriendo el uso de versiones más antiguas de NFS.
 * mentalidad de "si no está roto, no lo arregles": Las empresas de TI son notoriamente conservadoras a la hora de adoptar nuevas tecnologías, incluso las que llevan más de 20 años en el mercado. Y si la versión de NFS actual funciona bien, ¿para qué cambiar?
 * Problemas de rendimiento: El rendimiento de un protocolo con estado como NFSv4.x ha sido inferior al de NFSv3 sin estado durante gran parte de los últimos 20 años. En el pasado, el impacto en el rendimiento a menudo superaba los beneficios de NFSv4.x.
 
@@ -179,9 +191,9 @@ A continuación se ofrece un resumen a grandes rasgos de algunos de esos cambios
 
 
 
-==== Mejora de la lectura secuencial: NFSv4.1 un 30% mejor que NFSv3
+==== Optimización de la lectura secuencial: E/S multivía para NFSv4.1
 
-ONTAP 9.18.1 introduce soporte para IO multivía con NFSv4.1. En lugar de procesar las lecturas del sistema de archivos WAFL, MPIO desplaza las operaciones de lectura a un dominio de red para que se sirvan de forma segura multivía. Este enfoque reduce los cambios de contexto, proporcionando un mayor paralelismo general en el tráfico de lectura secuencial, además de reducir la sobrecarga de la gestión de búferes al evitar WAFL.
+ONTAP 9.18.1 introduce la compatibilidad con E/S multivía con NFSv4.1. En lugar de procesar las lecturas desde el sistema de archivos WAFL, MPIO traslada las operaciones de lectura al ámbito de la red para que se gestionen de forma compatible con multivía. Este enfoque reduce los cambios de contexto, lo que proporciona un mayor paralelismo general en el tráfico de lectura secuencial, además de reducir la sobrecarga derivada de la gestión del búfer al evitar el paso por WAFL. En ONTAP 9.18.1, esto proporcionó a NFSv4.1 una ventaja de aproximadamente un 30 % en la lectura secuencial con respecto a NFSv3. A partir de ONTAP 9.20.1, NFSv3 utiliza la misma ruta de lectura MPIO y, en las pruebas de laboratorio de NetApp, las lecturas de NFSv3 en AFX igualaron o superaron a las de NFSv4.1 (véase <<nfsv3-mpio-9201>>).
 
 
 
@@ -205,6 +217,13 @@ Todos estos cambios, junto con los cambios de arquitectura introducidos en AFX, 
 
 
 
+[[nfsv3-mpio-9201]]
+==== Lecturas de E/S multivía para NFSv3 en ONTAP 9.20.1
+
+En ONTAP 9.20.1, la ruta de lectura MPIO que se introdujo para NFSv4.1 en 9.18.1 también se aplica a NFSv3. MPIO determina el rendimiento de lectura de bloques grandes más que la versión de NFS: en pruebas internas de laboratorio de NetApp, las lecturas secuenciales grandes mejoraron un 38–48 % tanto para NFSv3 como para NFSv4.1 con MPIO. Estos resultados proceden de una configuración de laboratorio controlada y no constituyen una garantía de rendimiento. Las mejoras reales dependen de las características del hardware, la red, el cliente y la carga de trabajo, y tus resultados pueden variar. MPIO recurre a la ruta de lectura estándar cuando el nodo de información del archivo no está almacenado en caché o los subprocesos de red están ocupados, por lo que ofrece menos ventajas para cargas de trabajo con muchos metadatos, como EDA y las compilaciones de software.
+
+
+
 [[sequential-io-results]]
 === Resultados de IO secuenciales
 
@@ -223,7 +242,7 @@ Aún más impresionantes son las mejoras en uno de los principales problemas de 
 
 Con los cambios introducidos en AFX ONTAP 9.18.1, el rendimiento de NFSv4.x para este tipo de cargas de trabajo ha mejorado sustancialmente y ha cerrado la brecha con el rendimiento de NFSv3 (dentro del 15%).
 
-Nuestros equipos de ingeniería de rendimiento compararon el rendimiento de las pruebas de referencia estándar de IA, EDA y compilación de software y observaron mejoras enormes con respecto a la versión anterior de ONTAP.
+Nuestros equipos de ingeniería de rendimiento compararon el rendimiento de las pruebas de referencia estándar de IA, EDA y compilación de software, y registraron mejoras significativas con respecto a la versión anterior de ONTAP en las pruebas de laboratorio de NetApp.
 
 *NetApp AFX – rendimiento de E/S de metadatos de NFSv4.1 en NetApp AFX*
 

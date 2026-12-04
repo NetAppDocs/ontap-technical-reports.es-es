@@ -22,7 +22,7 @@ ONTAP utiliza NVRAM como una etapa intermedia para proteger las escrituras entra
 
 El contenido de la NVRAM también se replica constantemente entre los pares de HA, lo que ayuda aún más a proteger la coherencia de los datos, porque en caso de fallo de un nodo, el contenido de la NVRAM se conservará en el nodo superviviente y se comprometerá al disco.
 
-En los clústeres ONTAP unificados, las tarjetas NVRAM entre pares de HA están conectadas directamente entre sí. NetApp AFX traslada la replicación de NVRAM a la red backend del clúster. Como resultado, los nodos asociados de HA no tienen un requisito de distancia entre nodos tan estricto. En su lugar, los pares de HA pueden separarse hasta la distancia máxima de ethernet.
+En los clústeres ONTAP unificados, las tarjetas NVRAM entre los pares de HA están conectadas directamente entre sí. NetApp AFX traslada la replicación de NVRAM a la red back-end del clúster. Como resultado, los nodos partner de HA no tienen un requisito de distancia tan estricto para los nodos. En su lugar, los partners de HA pueden estar en racks o filas diferentes, dentro de las distancias de cable y óptica admitidas por los switches back-end del clúster. Para ver el cableado admitido, consulta link:https://docs.netapp.com/us-en/ontap-afx/install-setup/afx-cable-overview.html["Documentación sobre el cableado AFX"^] y link:https://hwu.netapp.com["Hardware Universe"^].
 
 *NetApp AFX NVRAM replicación*
 
@@ -55,7 +55,7 @@ Con NetApp AFX, las conmutaciones por error de los nodos adoptan algunos comport
 
 * Dado que los nodos no poseen discos y no hay agregados físicos, la conmutación por error de un nodo no requerirá la transferencia de esos recursos. En su lugar, solo se transfieren a otros nodos las interfaces de red y la propiedad de los volúmenes.
 * Los commits de NVRAM siguen produciéndose, pero a través de la red de HA en lugar de una conexión directa.
-* Una vez que los volúmenes realizan la conmutación por error inicial al nodo asociado, AFX redistribuirá los volúmenes entre otros nodos supervivientes del clúster. Esto es posible gracias a los movimientos de volúmenes de copia cero.
+* Una vez que los volúmenes hayan realizado la conmutación por error inicial al nodo asociado, AFX redistribuirá los volúmenes entre los demás nodos activos del clúster. Esto es posible gracias a los movimientos de volúmenes sin copia.
 * Cuando se recupere el nodo, los volúmenes volverán al nodo original.
 
 

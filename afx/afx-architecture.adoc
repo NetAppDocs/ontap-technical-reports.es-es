@@ -62,6 +62,7 @@ AFX::> storage availability-zone show
 * link:afx-architecture-raid.html["Cambios en RAID"]
 * link:afx-architecture-storage-efficiency.html["Eficiencia del almacenamiento"]
 * link:afx-architecture-feature-support.html["Cambios en la compatibilidad con las funciones de ONTAP"]
+* link:afx-architecture-fabricpool.html["FabricPool organización en niveles"]
 * link:afx-architecture-flexgroup.html["Mejoras en la gestión de FlexGroup"]
 * link:afx-architecture-volume-moves.html["Movimientos de volúmenes"]
 * link:afx-architecture-cluster-scale.html["Escala de clúster"]

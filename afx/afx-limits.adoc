@@ -44,7 +44,8 @@ Para conocer los límites más recientes, consulta link:http://hwu.netapp.com/["
 
  a| 
 * 8 (9.17.1)
-* 32 (9.19.1GA)
+* 32 (9.19.1GA, conjunto de funciones limitado; actualiza a 9.19.1P5 o posterior para una compatibilidad más amplia con las funciones; consulta link:afx-architecture-cluster-scale.html["Escala de clúster"])
+* 32 (9.19.1P5, la mayoría de las funciones; consulta link:afx-architecture-cluster-scale.html#32-node-feature-exceptions["Excepciones de funciones de 32 nodos"])
 
 
 
@@ -56,7 +57,7 @@ Para conocer los límites más recientes, consulta link:http://hwu.netapp.com/["
 * 2PB (9.17.1)
 * 3PB (9.18.1RC1)
 * 16PB (versión 9.18.1GA)
-* 20PB (9.19.1RC0)
+* 20PB (9.19.1RC0, una versión preliminar limitada para clústeres AFX 1K de 32 nodos)
 * 32PB (9.19.1GA)
 
 
@@ -127,6 +128,7 @@ Para conocer los límites más recientes, consulta link:http://hwu.netapp.com/["
  a| 
 * ~4 millones (FlexVol)
 * ~2 millones (FlexGroup)
+* ~25 millones (9.20.1 y versiones posteriores, con maxdirsize establecido en 4GB)**
 
 
 
@@ -196,23 +198,52 @@ Para conocer los límites más recientes, consulta link:http://hwu.netapp.com/["
 
 | Número máximo de FlexCache por origen  a| 
 * 100
+* 200 (9.20.1 y posteriores)
 
  a| 
 * 100
+* 200 (9.20.1 y posteriores)
+
+
+
+
+| Número máximo de write-back FlexCache por origen  a| 
+* 10
+* 50 (9.20.1 y posteriores)
+
+ a| 
+* 10
+* 50 (9.20.1 y posteriores)
 
 
 
 
 | Número máximo de FlexCache (nodo)  a| 
 * 400
+* 2,500 (9.20.1 y posteriores)
 
  a| 
 * 400
 
 
+
+
+| SnapMirror Synchronous y volúmenes de sincronización activa de SnapMirror  a| 
+* 400 por par de HA
+* 600 por par de HA (9.20.1 y posteriores)
+
+ a| 
+* 400 por clúster
+* 600 por clúster (9.20.1 y posteriores; sincronización activa de SnapMirror para NAS solo en clústeres de 4 nodos)
+
+
 |===
 [role="small"]
 _* El tamaño máximo de FlexGroup se limitará a 32 PB de tamaño físico._
+
+_**La compatibilidad con directorios de gran tamaño está desactivada de forma predeterminada. Requiere habilitar la transferencia del índice del directorio público y aumentar el valor de `maxdirsize` del volumen del valor predeterminado de 320MB a 4GB. SnapMirror Synchronous, SVM migrate y la replicación de directorios lógicos no son compatibles en volúmenes con esta función activada._
+
+ONTAP 9.20.1 no cambia los valores máximos del número de nodos AFX de NetApp, la capacidad total, el número de bandejas ni el número de unidades.
 
 [cols="1,1"]
 |===
